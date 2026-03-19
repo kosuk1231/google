@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시설운영 실태조사 설문</title>
+  <meta name="description" content="서울시 시설운영 실태조사를 위한 설문 폼입니다." />
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════ Design Tokens ═══════════ */
+    :root {
+      --c-bg: #0f1117;
+      --c-surface: #1a1d27;
+      --c-surface-hover: #222636;
+      --c-border: rgba(255,255,255,.08);
+      --c-text: #e8eaed;
+      --c-text-dim: #9ba3b5;
+      --c-primary: #6c8cff;
+      --c-primary-glow: rgba(108,140,255,.25);
+      --c-accent: #a78bfa;
+      --c-success: #34d399;
+      --c-error: #f87171;
+      --c-warning: #fbbf24;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,.35);
+      --transition: .25s cubic-bezier(.4,0,.2,1);
+      --font: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* ═══════════ Reset & Base ═══════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--c-bg);
+      color: var(--c-text);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ═══════════ Background Pattern ═══════════ */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 20% 20%, rgba(108,140,255,.08), transparent),
+        radial-gradient(ellipse 500px 300px at 80% 70%, rgba(167,139,250,.06), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ═══════════ Layout ═══════════ */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    /* ═══════════ Header ═══════════ */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .header__badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+    .header h1 {
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 30%, var(--c-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .header p {
+      color: var(--c-text-dim);
+      font-size: 14px;
+    }
+
+    /* ═══════════ Progress Bar ═══════════ */
+    .progress-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15,17,23,.85);
+      backdrop-filter: blur(12px);
+      padding: 16px 0 12px;
+      margin-bottom: 28px;
+    }
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .progress-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .progress-step__dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--c-border);
+      background: var(--c-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--c-text-dim);
+      transition: var(--transition);
+      z-index: 2;
+    }
+    .progress-step.active .progress-step__dot {
+      border-color: var(--c-primary);
+      background: var(--c-primary);
+      color: #fff;
+      box-shadow: 0 0 16px var(--c-primary-glow);
+    }
+    .progress-step.done .progress-step__dot {
+      border-color: var(--c-success);
+      background: var(--c-success);
+      color: #fff;
+    }
+    .progress-step__label {
+      font-size: 10px;
+      color: var(--c-text-dim);
+      margin-top: 6px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 70px;
+      transition: var(--transition);
+    }
+    .progress-step.active .progress-step__label {
+      color: var(--c-primary);
+      font-weight: 600;
+    }
+    .progress-step.done .progress-step__label {
+      color: var(--c-success);
+    }
+    /* connector line between dots */
+    .progress-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: calc(50% + 16px);
+      width: calc(100% - 32px);
+      height: 2px;
+      background: var(--c-border);
+      z-index: 1;
+    }
+    .progress-step.done:not(:last-child)::after {
+      background: var(--c-success);
+    }
+
+    /* ═══════════ Card / Section ═══════════ */
+    .section {
+      display: none;
+      animation: fadeSlide .4s ease;
+    }
+    .section.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+    .card__number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .card__title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .card__desc {
+      font-size: 13px;
+      color: var(--c-text-dim);
+      margin-bottom: 24px;
+    }
+
+    /* ═══════════ Form Controls ═══════════ */
+    .field {
+      margin-bottom: 20px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--c-text);
+      margin-bottom: 6px;
+    }
+    .field label .req {
+      color: var(--c-error);
+      margin-left: 2px;
+    }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="date"],
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--c-bg);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      color: var(--c-text);
+      font-family: var(--font);
+      font-size: 14px;
+      transition: var(--transition);
+      outline: none;
+    }
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: var(--c-primary);
+      box-shadow: 0 0 0 3px var(--c-primary-glow);
+    }
+    .field textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+    .field .hint {
+      font-size: 11px;
+      color: var(--c-text-dim);
+      margin-top: 4px;
+    }
+
+    /* Row grid for side-by-side fields */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 540px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+
+    /* ═══════════ Likert Scale ═══════════ */
+    .likert {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .likert label {
+      flex: 1;
+      min-width: 80px;
+      text-align: center;
+      padding: 14px 8px;
+      background: var(--c-bg);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 13px;
+    }
+    .likert label:hover {
+      border-color: var(--c-primary);
+      background: var(--c-surface-hover);
+    }
+    .likert input[type="radio"] {
+      display: none;
+    }
+    .likert input[type="radio"]:checked + span {
+      color: var(--c-primary);
+      font-weight: 700;
+    }
+    .likert label:has(input:checked) {
+      border-color: var(--c-primary);
+      background: rgba(108,140,255,.1);
+      box-shadow: 0 0 12px var(--c-primary-glow);
+    }
+    .likert .score {
+      display: block;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* ═══════════ Sub-section titles ═══════════ */
+    .sub-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--c-accent);
+      margin: 24px 0 12px;
+      padding-left: 12px;
+      border-left: 3px solid var(--c-accent);
+    }
+
+    /* ═══════════ Buttons ═══════════ */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn--prev {
+      background: var(--c-surface-hover);
+      color: var(--c-text-dim);
+      border: 1px solid var(--c-border);
+    }
+    .btn--prev:hover { background: var(--c-surface); color: var(--c-text); }
+    .btn--next {
+      background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+      color: #fff;
+    }
+    .btn--next:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 4px 20px var(--c-primary-glow); }
+    .btn--submit {
+      background: linear-gradient(135deg, var(--c-success), #059669);
+      color: #fff;
+    }
+    .btn--submit:hover { opacity: .9; transform: translateY(-1px); }
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ═══════════ Success Screen ═══════════ */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .success-screen.show { display: block; }
+    .success-icon {
+      width: 72px; height: 72px;
+      background: var(--c-success);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+      animation: popIn .5s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    .success-screen h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .success-screen p {
+      color: var(--c-text-dim);
+      font-size: 14px;
+    }
+    .receipt-id {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 8px 20px;
+      background: var(--c-surface);
+      border-radius: var(--radius-sm);
+      font-family: monospace;
+      font-size: 15px;
+      color: var(--c-primary);
+      border: 1px solid var(--c-border);
+    }
+
+    /* ═══════════ Loading overlay ═══════════ */
+    .loading-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15,17,23,.8);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .loading-overlay.show { display: flex; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--c-border);
+      border-top-color: var(--c-primary);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-overlay p {
+      color: var(--c-text-dim);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p>제출 중입니다…</p>
+  </div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header__badge">실태조사</div>
+      <h1>시설운영 실태조사 설문</h1>
+      <p>아래 설문을 작성해 주세요. <strong>*</strong> 표시는 필수 입력 항목입니다.</p>
+    </header>
+
+    <!-- Progress Bar -->
+    <nav class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar">
+        <!-- generated by JS -->
+      </div>
+    </nav>
+
+    <!-- ═══════ Form ═══════ -->
+    <form id="surveyForm" autocomplete="off">
+
+      <!-- Section 1: 기본 정보 -->
+      <div class="section active" data-step="1">
+        <div class="card">
+          <div class="card__number">1</div>
+          <div class="card__title">기본 정보</div>
+          <div class="card__desc">시설 및 응답자에 대한 기본 정보를 입력해 주세요.</div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>시설명 <span class="req">*</span></label>
+              <input type="text" id="facilityName" placeholder="예: ○○센터" required />
+            </div>
+            <div class="field">
+              <label>시설 최초 개소년도 <span class="req">*</span></label>
+              <input type="number" id="openYear" placeholder="예: 2010" min="1900" max="2030" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>관할부서 <span class="req">*</span></label>
+            <input type="text" id="department" placeholder="예: 서울시 ○○국 ○○과" required />
+            <div class="hint">서울시 ○○국 ○○과 형식으로 입력해 주세요.</div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>서울시내 동일 시설 수 <span class="req">*</span></label>
+              <input type="number" id="sameFacilityCount" placeholder="예: 5" min="0" required />
+            </div>
+            <div class="field">
+              <label>응답자명 <span class="req">*</span></label>
+              <input type="text" id="respondentName" placeholder="이름" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>동일 시설명 나열</label>
+            <textarea id="sameFacilityList" placeholder="서울시내 동일 시설명을 나열해 주세요.&#10;예: ○○센터, △△센터, □□센터"></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--next" onclick="goStep(2)">다음 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: 근거조례 -->
+      <div class="section" data-step="2">
+        <div class="card">
+          <div class="card__number">2</div>
+          <div class="card__title">근거조례</div>
+          <div class="card__desc">시설 운영의 근거가 되는 조례 정보를 입력해 주세요.</div>
+
+          <div class="field">
+            <label>근거조례명 <span class="req">*</span></label>
+            <input type="text" id="ordinanceName" placeholder="예: 서울특별시 ○○ 설치 및 운영에 관한 조례" required />
+          </div>
+          <div class="field">
+            <label>조례 제정시기 <span class="req">*</span></label>
+            <input type="date" id="ordinanceDate" required />
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--prev" onclick="goStep(1)">← 이전</button>
+            <button type="button" class="btn btn--next" onclick="goStep(3)">다음 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: 유사 법령 -->
+      <div class="section" data-step="3">
+        <div class="card">
+          <div class="card__number">3</div>
+          <div class="card__title">시설운영조례와 가깝다고 생각되는 법령</div>
+          <div class="card__desc">시설운영조례와 유사하다고 생각되는 상위 법령을 기재해 주세요.</div>
+
+          <div class="field">
+            <label>유사 법령 <span class="req">*</span></label>
+            <textarea id="similarLaw" placeholder="예: 사회복지사업법, ○○법 등" required></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--prev" onclick="goStep(2)">← 이전</button>
+            <button type="button" class="btn btn--next" onclick="goStep(4)">다음 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: 유사 법정시설 -->
+      <div class="section" data-step="4">
+        <div class="card">
+          <div class="card__number">4</div>
+          <div class="card__title">유사한 법정시설</div>
+          <div class="card__desc">2번(근거조례)에 따라 유사한 법정시설로 여겨지는 시설을 기재해 주세요.</div>
+
+          <div class="field">
+            <label>유사 법정시설 <span class="req">*</span></label>
+            <textarea id="similarFacility" placeholder="예: ○○관, △△시설 등" required></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--prev" onclick="goStep(3)">← 이전</button>
+            <button type="button" class="btn btn--next" onclick="goStep(5)">다음 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: 법정시설과 처우 등 차이 -->
+      <div class="section" data-step="5">
+        <div class="card">
+          <div class="card__number">5</div>
+          <div class="card__title">법정시설과 처우 등 차이</div>
+          <div class="card__desc">위에서 응답한 법정시설과 비교하여 처우 등의 차이를 항목별로 기재해 주세요.</div>
+
+          <div class="sub-title">5-1. 직원선발 자격기준</div>
+          <div class="field">
+            <label>직원선발 자격기준 차이 <span class="req">*</span></label>
+            <textarea id="diffHiring" placeholder="법정시설 대비 직원선발 자격기준의 차이를 기재해 주세요." required></textarea>
+          </div>
+
+          <div class="sub-title">5-2. 호봉적용기준</div>
+          <div class="field">
+            <label>호봉적용기준 차이 <span class="req">*</span></label>
+            <textarea id="diffPayGrade" placeholder="법정시설 대비 호봉적용기준의 차이를 기재해 주세요." required></textarea>
+          </div>
+
+          <div class="sub-title">5-3. 경력인정</div>
+          <div class="field">
+            <label>경력인정 차이 <span class="req">*</span></label>
+            <textarea id="diffCareer" placeholder="법정시설 대비 경력인정의 차이를 기재해 주세요." required></textarea>
+          </div>
+
+          <div class="sub-title">5-4. 수당</div>
+          <div class="field">
+            <label>직급수당 차이</label>
+            <textarea id="diffAllowRank" placeholder="직급수당 차이를 기재해 주세요."></textarea>
+          </div>
+          <div class="field">
+            <label>명절수당 차이</label>
+            <textarea id="diffAllowHoliday" placeholder="명절수당 차이를 기재해 주세요."></textarea>
+          </div>
+          <div class="field">
+            <label>시간외수당 차이</label>
+            <textarea id="diffAllowOvertime" placeholder="시간외수당 차이를 기재해 주세요."></textarea>
+          </div>
+          <div class="field">
+            <label>가족수당 차이</label>
+            <textarea id="diffAllowFamily" placeholder="가족수당 차이를 기재해 주세요."></textarea>
+          </div>
+          <div class="field">
+            <label>지자체수당 차이</label>
+            <textarea id="diffAllowLocal" placeholder="지자체수당 차이를 기재해 주세요."></textarea>
+          </div>
+
+          <div class="sub-title">5-5. 건강검진</div>
+          <div class="field">
+            <label>건강검진 차이 <span class="req">*</span></label>
+            <textarea id="diffHealth" placeholder="법정시설 대비 건강검진의 차이를 기재해 주세요." required></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--prev" onclick="goStep(4)">← 이전</button>
+            <button type="button" class="btn btn--next" onclick="goStep(6)">다음 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 6: 개선 시급 순위 -->
+      <div class="section" data-step="6">
+        <div class="card">
+          <div class="card__number">6</div>
+          <div class="card__title">개선이 가장 시급한 것 — 순위</div>
+          <div class="card__desc">5번 항목 중 개선이 가장 시급하다고 생각되는 항목의 순위를 매겨 주세요.</div>
+
+          <div class="field">
+            <label>1순위 <span class="req">*</span></label>
+            <select id="priority1" required>
+              <option value="">— 선택 —</option>
+              <option value="직원선발 자격기준">직원선발 자격기준</option>
+              <option value="호봉적용기준">호봉적용기준</option>
+              <option value="경력인정">경력인정</option>
+              <option value="수당(직급)">수당(직급)</option>
+              <option value="수당(명절)">수당(명절)</option>
+              <option value="수당(시간외)">수당(시간외)</option>
+              <option value="수당(가족)">수당(가족)</option>
+              <option value="수당(지자체)">수당(지자체)</option>
+              <option value="건강검진">건강검진</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>2순위</label>
+            <select id="priority2">
+              <option value="">— 선택 —</option>
+              <option value="직원선발 자격기준">직원선발 자격기준</option>
+              <option value="호봉적용기준">호봉적용기준</option>
+              <option value="경력인정">경력인정</option>
+              <option value="수당(직급)">수당(직급)</option>
+              <option value="수당(명절)">수당(명절)</option>
+              <option value="수당(시간외)">수당(시간외)</option>
+              <option value="수당(가족)">수당(가족)</option>
+              <option value="수당(지자체)">수당(지자체)</option>
+              <option value="건강검진">건강검진</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>3순위</label>
+            <select id="priority3">
+              <option value="">— 선택 —</option>
+              <option value="직원선발 자격기준">직원선발 자격기준</option>
+              <option value="호봉적용기준">호봉적용기준</option>
+              <option value="경력인정">경력인정</option>
+              <option value="수당(직급)">수당(직급)</option>
+              <option value="수당(명절)">수당(명절)</option>
+              <option value="수당(시간외)">수당(시간외)</option>
+              <option value="수당(가족)">수당(가족)</option>
+              <option value="수당(지자체)">수당(지자체)</option>
+              <option value="건강검진">건강검진</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--prev" onclick="goStep(5)">← 이전</button>
+            <button type="button" class="btn btn--next" onclick="goStep(7)">다음 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 7: 사회복지시설 인증 필요 여부 -->
+      <div class="section" data-step="7">
+        <div class="card">
+          <div class="card__number">7</div>
+          <div class="card__title">사회복지시설 인증 필요 여부</div>
+          <div class="card__desc">사회복지사업법 상 사회복지시설 인증이 필요하다고 생각하시는 정도를 선택해 주세요.</div>
+
+          <div class="field">
+            <label>인증 필요 정도 <span class="req">*</span></label>
+            <div class="likert">
+              <label>
+                <input type="radio" name="likert" value="5" required />
+                <span class="score">5</span>
+                <span>매우 필요</span>
+              </label>
+              <label>
+                <input type="radio" name="likert" value="4" />
+                <span class="score">4</span>
+                <span>필요</span>
+              </label>
+              <label>
+                <input type="radio" name="likert" value="3" />
+                <span class="score">3</span>
+                <span>보통</span>
+              </label>
+              <label>
+                <input type="radio" name="likert" value="2" />
+                <span class="score">2</span>
+                <span>불필요</span>
+              </label>
+              <label>
+                <input type="radio" name="likert" value="1" />
+                <span class="score">1</span>
+                <span>매우 불필요</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--prev" onclick="goStep(6)">← 이전</button>
+            <button type="button" class="btn btn--next" onclick="goStep(8)">다음 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 8: 기타 논의사항 -->
+      <div class="section" data-step="8">
+        <div class="card">
+          <div class="card__number">8</div>
+          <div class="card__title">기타 논의사항</div>
+          <div class="card__desc">추가적으로 논의가 필요한 사항을 자유롭게 기재해 주세요.</div>
+
+          <div class="field">
+            <label>기타 논의사항</label>
+            <textarea id="otherComments" rows="6" placeholder="자유롭게 기재해 주세요."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--prev" onclick="goStep(7)">← 이전</button>
+            <button type="button" class="btn btn--submit" id="submitBtn" onclick="submitForm()">제출하기 ✓</button>
+          </div>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- Success Screen -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">✓</div>
+      <h2>설문이 제출되었습니다</h2>
+      <p>소중한 응답 감사합니다.</p>
+      <div class="receipt-id" id="receiptDisplay"></div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════
+     *  CONFIG
+     * ═══════════════════════════════════════════ */
+    // ⚠️ Google Apps Script 웹앱 배포 후 아래 URL을 교체하세요.
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzi-GIVIlMQRbEK6JNhHFk8DhXQF69QWoty1enkmaSqicPKwquBw3-HH5hHJ3PXXxsIVQ/exec';
+
+    const TOTAL_STEPS = 8;
+    let currentStep = 1;
+
+    const STEP_LABELS = [
+      '기본정보', '근거조례', '유사법령', '유사시설',
+      '처우차이', '개선순위', '인증필요', '기타'
+    ];
+
+    /* ═══════════ Progress bar ═══════════ */
+    function buildProgressBar() {
+      const bar = document.getElementById('progressBar');
+      bar.innerHTML = '';
+      for (let i = 1; i <= TOTAL_STEPS; i++) {
+        const step = document.createElement('div');
+        step.className = 'progress-step' + (i === 1 ? ' active' : '');
+        step.dataset.step = i;
+        step.innerHTML = `
+          <div class="progress-step__dot">${i}</div>
+          <div class="progress-step__label">${STEP_LABELS[i - 1]}</div>
+        `;
+        step.addEventListener('click', () => {
+          if (i <= currentStep) goStep(i);
+        });
+        bar.appendChild(step);
+      }
+    }
+
+    function updateProgressBar() {
+      document.querySelectorAll('.progress-step').forEach(el => {
+        const s = +el.dataset.step;
+        el.classList.toggle('active', s === currentStep);
+        el.classList.toggle('done', s < currentStep);
+      });
+    }
+
+    /* ═══════════ Navigation ═══════════ */
+    function goStep(step) {
+      if (step < 1 || step > TOTAL_STEPS) return;
+
+      // validate current section before moving forward
+      if (step > currentStep) {
+        const currentSection = document.querySelector(`.section[data-step="${currentStep}"]`);
+        const requiredFields = currentSection.querySelectorAll('[required]');
+        let valid = true;
+        requiredFields.forEach(f => {
+          if (f.type === 'radio') {
+            const name = f.name;
+            if (!currentSection.querySelector(`input[name="${name}"]:checked`)) {
+              valid = false;
+            }
+          } else if (!f.value.trim()) {
+            f.style.borderColor = 'var(--c-error)';
+            f.addEventListener('input', function handler() {
+              f.style.borderColor = '';
+              f.removeEventListener('input', handler);
+            }, { once: true });
+            valid = false;
+          }
+        });
+        if (!valid) {
+          showToast('필수 항목을 모두 입력해 주세요.', 'error');
+          return;
+        }
+      }
+
+      // switch sections
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelector(`.section[data-step="${step}"]`).classList.add('active');
+
+      if (step > currentStep) currentStep = step;
+      // allow revisiting earlier steps without changing currentStep max
+      updateProgressBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ═══════════ Submit ═══════════ */
+    async function submitForm() {
+      // validate last section
+      const sec8 = document.querySelector('.section[data-step="8"]');
+      // no required fields in section 8
+
+      // also validate section 7 likert
+      const likertVal = document.querySelector('input[name="likert"]:checked');
+      if (!likertVal) {
+        showToast('7번 항목(인증 필요 여부)을 선택해 주세요.', 'error');
+        goStep(7);
+        return;
+      }
+
+      const payload = {
+        facilityName:      v('facilityName'),
+        openYear:          v('openYear'),
+        department:        v('department'),
+        sameFacilityCount: v('sameFacilityCount'),
+        sameFacilityList:  v('sameFacilityList'),
+        respondentName:    v('respondentName'),
+        ordinanceName:     v('ordinanceName'),
+        ordinanceDate:     v('ordinanceDate'),
+        similarLaw:        v('similarLaw'),
+        similarFacility:   v('similarFacility'),
+        diffHiring:        v('diffHiring'),
+        diffPayGrade:      v('diffPayGrade'),
+        diffCareer:        v('diffCareer'),
+        diffAllowRank:     v('diffAllowRank'),
+        diffAllowHoliday:  v('diffAllowHoliday'),
+        diffAllowOvertime: v('diffAllowOvertime'),
+        diffAllowFamily:   v('diffAllowFamily'),
+        diffAllowLocal:    v('diffAllowLocal'),
+        diffHealth:        v('diffHealth'),
+        priority1:         v('priority1'),
+        priority2:         v('priority2'),
+        priority3:         v('priority3'),
+        likert:            likertVal.value,
+        otherComments:     v('otherComments')
+      };
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      showLoading(true);
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          document.getElementById('surveyForm').style.display = 'none';
+          document.getElementById('progressWrap').style.display = 'none';
+          const screen = document.getElementById('successScreen');
+          screen.classList.add('show');
+          document.getElementById('receiptDisplay').textContent = '접수번호: ' + data.receiptId;
+        } else {
+          throw new Error(data.message || '서버 오류');
+        }
+      } catch (err) {
+        showToast('제출 실패: ' + err.message, 'error');
+        btn.disabled = false;
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function v(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    /* ═══════════ Toast ═══════════ */
+    function showToast(msg, type) {
+      let toast = document.getElementById('toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast';
+        toast.style.cssText = `
+          position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+          padding: 14px 24px; border-radius: 10px; font-size: 14px;
+          font-family: var(--font); font-weight: 500; z-index: 10000;
+          transition: opacity .3s, transform .3s;
+          box-shadow: 0 8px 32px rgba(0,0,0,.4);
+        `;
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.background = type === 'error' ? '#dc2626' : '#059669';
+      toast.style.color = '#fff';
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(12px)';
+      }, 3500);
+    }
+
+    /* ═══════════ Loading ═══════════ */
+    function showLoading(on) {
+      document.getElementById('loadingOverlay').classList.toggle('show', on);
+    }
+
+    /* ═══════════ Init ═══════════ */
+    buildProgressBar();
+  </script>
+
+</body>
+</html>
